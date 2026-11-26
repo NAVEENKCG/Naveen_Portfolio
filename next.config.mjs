@@ -1,12 +1,14 @@
 /** @type {import('next').NextConfig} */
+const isDevelopment = process.env.NODE_ENV !== 'production'
+
 const securityHeaders = [
   {
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com",
-      "font-src 'self' https://fonts.gstatic.com https://api.fontshare.com",
+      "font-src 'self' https://fonts.gstatic.com https://api.fontshare.com https://cdn.fontshare.com",
       "img-src 'self' data: blob:",
       "connect-src 'self'",
       "frame-ancestors 'none'",
@@ -51,7 +53,8 @@ const nextConfig = {
     optimizePackageImports: ['framer-motion', 'gsap'],
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    unoptimized: isDevelopment,
+    formats: ['image/webp'],
   },
   async headers() {
     return [

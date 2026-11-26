@@ -10,6 +10,7 @@ import { MagneticButton } from '@/components/motion/MagneticButton'
 import { ParallaxCard } from '@/components/motion/ParallaxCard'
 import { OscilloscopeCanvas } from '@/components/motion/OscilloscopeCanvas'
 import { CircuitWipe } from '@/components/motion/CircuitWipe'
+import { InternshipSection } from '@/components/sections/InternshipSection'
 import { EASE_CINEMATIC, SPRING_SCROLL, throttle } from '@/lib/animations'
 
 if (typeof window !== 'undefined') {
@@ -222,7 +223,7 @@ export default function HomePage() {
         <motion.div
           id="hero-bg"
           className="fixed inset-0 z-0 pointer-events-none parallax-layer"
-          style={{ scale: heroScale, opacity: heroOpacity }}
+          style={{ scale: heroScale, opacity: heroOpacity, willChange: 'transform, opacity' }}
         >
           <Image
             src="/hero-new.png"
@@ -422,7 +423,7 @@ export default function HomePage() {
                   className="mb-12"
                 >
                   <p className="text-xl md:text-[2.2rem] leading-[1.35] tracking-[-0.02em] text-text-primary/90 mb-8" style={{ fontFamily: 'var(--font-clash-display)', fontWeight: 300 }}>
-                    {`I'm Naveenraj S.S, an ECE student at KCG College of Technology, bridging the gap between hardware and intelligence.`.split(' ').map((word, i) => (
+                    {`I'm a curious engineer and hands-on problem solver who loves exploring ideas, experimenting with technology, and turning concepts into real-world solutions.`.split(' ').map((word, i) => (
                       <span key={`w1-${i}`} className="inline-block mr-[0.3em] overflow-hidden">
                         <motion.span
                           variants={{
@@ -437,7 +438,7 @@ export default function HomePage() {
                     ))}
                   </p>
                   <p className="text-xl md:text-[2.2rem] leading-[1.35] tracking-[-0.02em] text-text-primary/70 mb-8" style={{ fontFamily: 'var(--font-clash-display)', fontWeight: 300 }}>
-                    {`I design embedded systems end-to-end — from PCB schematics to on-device AI inference, building the full stack across hardware, firmware, and software.`.split(' ').map((word, i) => (
+                    {`I believe in learning by building, questioning the ordinary, and pushing beyond conventional boundaries.`.split(' ').map((word, i) => (
                       <span key={`w2-${i}`} className="inline-block mr-[0.3em] overflow-hidden">
                         <motion.span
                           variants={{
@@ -570,6 +571,14 @@ export default function HomePage() {
         <CircuitWipe className="my-4" />
 
         {/* ════════════════════════════════════
+            INTERNSHIP SECTION
+            ════════════════════════════════════ */}
+        <InternshipSection />
+
+        {/* Circuit trace divider */}
+        <CircuitWipe className="my-4" />
+
+        {/* ════════════════════════════════════
           ACHIEVEMENTS + MARQUEE
           ════════════════════════════════════ */}
         <section className="scroll-container py-16 border-y border-white/[0.06] overflow-hidden">
@@ -691,9 +700,6 @@ export default function HomePage() {
               {projects.map((project, i) => (
                 <ParallaxCard
                   key={project.name}
-                  as="a"
-                  href={project.github}
-                  target="_blank"
                   className={`grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 lg:gap-16 items-start hover:opacity-95 transition-opacity ${project.flagship ? 'flagship-card rounded-3xl p-6 md:p-8' : ''}`}
                   tiltIntensity={8}
                   parallaxRange={40}
@@ -964,7 +970,7 @@ export default function HomePage() {
               whileInView="visible"
               viewport={{ once: true, margin: '-50px' }}
               variants={{
-                visible: { transition: { staggerChildren: 0.1 } },
+                visible: { transition: { staggerChildren: 0.05 } },
                 hidden: {},
               }}
               className="text-center mb-16"

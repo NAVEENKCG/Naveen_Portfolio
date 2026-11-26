@@ -70,7 +70,7 @@ export function OscilloscopeCanvas() {
         ctx.strokeStyle = `rgba(${wave.color}, ${wave.alpha})`
         ctx.lineWidth = 1.5
 
-        for (let x = 0; x < w; x += 2) {
+        for (let x = 0; x < w; x += 4) {
           const normalizedX = x / w
           // Primary sine + harmonic + noise
           const y =
@@ -94,22 +94,20 @@ export function OscilloscopeCanvas() {
       ctx.lineTo(w, scanY)
       ctx.stroke()
 
-      // Grid lines (subtle oscilloscope grid)
+      // Grid lines — drawn in a single path batched stroke (huge perf win over individual strokes)
+      ctx.beginPath()
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)'
       ctx.lineWidth = 0.5
       const gridSpacing = 60
       for (let gx = 0; gx < w; gx += gridSpacing) {
-        ctx.beginPath()
         ctx.moveTo(gx, 0)
         ctx.lineTo(gx, h)
-        ctx.stroke()
       }
       for (let gy = 0; gy < h; gy += gridSpacing) {
-        ctx.beginPath()
         ctx.moveTo(0, gy)
         ctx.lineTo(w, gy)
-        ctx.stroke()
       }
+      ctx.stroke()
 
       time++
       animId = requestAnimationFrame(draw)

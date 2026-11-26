@@ -17,54 +17,67 @@ export function Preloader() {
     const name = nameRef.current
     const first = firstRef.current
     const last = lastRef.current
-    if (!container || !counter || !name || !first || !last) return
+
+    // If refs aren't ready, skip the animation entirely and show the page
+    if (!container || !counter || !name || !first || !last) {
+      setIsLoaded(true)
+      return
+    }
 
     document.body.style.overflow = 'hidden'
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setIsLoaded(true)
-          document.body.style.overflow = ''
-        },
-      })
-
-      const counterObj = { val: 0 }
-
-      // Phase 1: Count 0→100
-      tl.to(
-        counterObj,
-        {
-          val: 100,
-          duration: 1.6,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (counter) {
-              counter.textContent = String(Math.floor(counterObj.val)).padStart(2, '0')
-            }
-          },
-        }
-      )
-        // Phase 2: Fade counter, show name
-        .to(counter, { opacity: 0, duration: 0.3 })
-        .fromTo(name, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 })
-        // Phase 3: Split name
-        .to(first, { y: '-110%', duration: 0.6, ease: 'power3.inOut' }, '+=0.4')
-        .to(last, { y: '110%', duration: 0.6, ease: 'power3.inOut' }, '<')
-        // Phase 4: Remove preloader
-        .to(container, { opacity: 0, duration: 0.3 })
-        .set(container, { display: 'none' })
-    }, containerRef)
-
-    // Fallback: If animation fails to complete, force unlock after 4s
-    const fallbackTimer = setTimeout(() => {
+    let finished = false
+    const finish = () => {
+      if (finished) return
+      finished = true
       setIsLoaded(true)
       document.body.style.overflow = ''
-    }, 4000)
+    }
+
+    // Fallback: force-unlock after 4s no matter what
+    const fallbackTimer = setTimeout(finish, 4000)
+    let revertContext: (() => void) | undefined
+
+    try {
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          onComplete: finish,
+        })
+
+        const counterObj = { val: 0 }
+
+        // Phase 1: Count 0→100
+        tl.to(
+          counterObj,
+          {
+            val: 100,
+            duration: 1.6,
+            ease: 'power2.inOut',
+            onUpdate: () => {
+              counter.textContent = String(Math.floor(counterObj.val)).padStart(2, '0')
+            },
+          }
+        )
+          // Phase 2: Fade counter, show name
+          .to(counter, { opacity: 0, duration: 0.3 })
+          .fromTo(name, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 })
+          // Phase 3: Split name
+          .to(first, { y: '-110%', duration: 0.6, ease: 'power3.inOut' }, '+=0.4')
+          .to(last, { y: '110%', duration: 0.6, ease: 'power3.inOut' }, '<')
+          // Phase 4: Remove preloader
+          .to(container, { opacity: 0, duration: 0.3 })
+          .set(container, { display: 'none' })
+      }, containerRef)
+      revertContext = () => ctx.revert()
+    } catch (error) {
+      console.error('Preloader animation failed to initialize:', error)
+      finish()
+    }
 
     return () => {
-      clearTimeout(fallbackTimer)
-      ctx.revert()
+      // Do NOT clear the fallback timer — let it fire even during cleanup
+      // so that HMR re-mounts never leave the page stuck
+      revertContext?.()
       document.body.style.overflow = ''
     }
   }, [])
